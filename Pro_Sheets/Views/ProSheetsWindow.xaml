@@ -1,0 +1,1660 @@
+<Window
+    x:Class="Pro_Sheets.Views.ProSheetsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="clr-namespace:Pro_Sheets.ViewModels"
+    xmlns:views="clr-namespace:Pro_Sheets.Views"
+    mc:Ignorable="d"
+    Title="Sheet Flow"
+    Width="1050" Height="700"
+    MinWidth="820" MinHeight="560"
+    WindowStartupLocation="CenterOwner"
+    WindowStyle="None"
+    AllowsTransparency="False"
+    ResizeMode="CanResize"
+    Background="#F3EEFF"
+    FontFamily="Segoe UI"
+    TextOptions.TextFormattingMode="Display"
+    TextOptions.TextRenderingMode="ClearType"
+    RenderOptions.BitmapScalingMode="HighQuality"
+    RenderOptions.ClearTypeHint="Enabled"
+    SnapsToDevicePixels="True"
+    UseLayoutRounding="True">
+
+    <Window.Resources>
+        <!-- Converters -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        <views:SelectedItemsConverter x:Key="SelectedItemsConverter"/>
+
+        <!-- Brushes (Lilac theme) -->
+        <SolidColorBrush x:Key="SidebarBg"    Color="#2D1B69"/>
+        <SolidColorBrush x:Key="SidebarBorder" Color="#4A2E8C"/>
+        <SolidColorBrush x:Key="NavActive"    Color="#7C3AED"/>
+        <SolidColorBrush x:Key="NavActiveBg"  Color="#5B21B6"/>
+        <SolidColorBrush x:Key="AccentBrush"  Color="#7C3AED"/>
+        <SolidColorBrush x:Key="AccentDark"   Color="#5B21B6"/>
+        <SolidColorBrush x:Key="SideText"     Color="#DDD6FE"/>
+        <SolidColorBrush x:Key="SideMuted"    Color="#A78BFA"/>
+        <SolidColorBrush x:Key="ContentBg"    Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="PageBg"       Color="#FAF7FF"/>
+        <SolidColorBrush x:Key="GridRowAlt"   Color="#F5F0FF"/>
+        <SolidColorBrush x:Key="GridBorder"   Color="#E9D5FF"/>
+        <SolidColorBrush x:Key="GridSelected" Color="#EDE9FE"/>
+
+        <!-- Nav button style -->
+        <Style x:Key="NavButton" TargetType="RadioButton">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="8"
+                                Padding="12,10" Margin="8,2">
+                            <StackPanel Orientation="Horizontal">
+                                <Border x:Name="IconBox" Width="32" Height="32" CornerRadius="8"
+                                        Background="Transparent" VerticalAlignment="Center" Margin="0,0,10,0"
+                                        Visibility="Visible">
+                                    <ContentPresenter/>
+                                </Border>
+                                <TextBlock x:Name="Lbl" Text="{TemplateBinding Tag}"
+                                           VerticalAlignment="Center" FontSize="13.5"
+                                           FontWeight="Medium" Foreground="{StaticResource SideText}"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg"      Property="Background" Value="{StaticResource NavActiveBg}"/>
+                                <Setter TargetName="Lbl"     Property="Foreground" Value="White"/>
+                                <Setter TargetName="Lbl"     Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="IconBox" Property="Background" Value="{StaticResource NavActive}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg"  Property="Background" Value="#3D1F8A"/>
+                                <Setter TargetName="Lbl" Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Back button style -->
+        <Style x:Key="NavBackButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource SideText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="8"
+                                Padding="12,10" Margin="8,2">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#8592;" FontSize="14" Foreground="{StaticResource SideText}"
+                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="Back" FontSize="13.5" FontWeight="Medium"
+                                           Foreground="{StaticResource SideText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#3D1F8A"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Window control button -->
+        <Style x:Key="WinCtrlBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width"  Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" Padding="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#EDE9FE"/>
+                                <Setter Property="Foreground" Value="#7C3AED"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WinCloseBtn" TargetType="Button" BasedOn="{StaticResource WinCtrlBtn}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FEF2F2"/>
+                    <Setter Property="Foreground" Value="#DC2626"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Primary action button -->
+        <Style x:Key="AccentButton" TargetType="Button">
+            <Setter Property="Background"      Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding"         Value="20,8"/>
+            <Setter Property="FontSize"        Value="13"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{StaticResource AccentDark}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary lilac button -->
+        <Style x:Key="GreyButton" TargetType="Button">
+            <Setter Property="Background"      Value="#EDE9FE"/>
+            <Setter Property="Foreground"      Value="#5B21B6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush"     Value="#C4B5FD"/>
+            <Setter Property="Padding"         Value="14,6"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="FontWeight"      Value="Medium"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#C4B5FD"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle/dropdown button (Lilac) -->
+        <Style x:Key="GreyToggleButton" TargetType="ToggleButton">
+            <Setter Property="Background"      Value="#EDE9FE"/>
+            <Setter Property="Foreground"      Value="#5B21B6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush"     Value="#C4B5FD"/>
+            <Setter Property="Padding"         Value="10,4"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                                <TextBlock Text="&#9660;" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Foreground="#A78BFA" FontSize="10"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#C4B5FD"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="#C4B5FD"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- GroupBox (Format tab) -->
+        <Style x:Key="FormatGroupBox" TargetType="GroupBox">
+            <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin"          Value="0,0,0,10"/>
+            <Setter Property="Padding"         Value="12,8"/>
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="Foreground"      Value="#1E293B"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+        </Style>
+
+        <!-- DataGrid row style -->
+        <Style x:Key="SheetRowStyle" TargetType="DataGridRow">
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="{StaticResource GridRowAlt}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource GridSelected}"/>
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EFF6FF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Column header style -->
+        <Style x:Key="ColHdrStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background"      Value="#F8FAFC"/>
+            <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding"         Value="10,0"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Foreground"      Value="#64748B"/>
+            <Setter Property="FontSize"        Value="11.5"/>
+            <Setter Property="Height"          Value="36"/>
+        </Style>
+
+        <!-- Section card -->
+        <Style x:Key="SectionCard" TargetType="Border">
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"    Value="10"/>
+            <Setter Property="Padding"         Value="14,10"/>
+            <Setter Property="Margin"          Value="0,0,0,10"/>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- ══ OUTER SHELL ═══════════════════════════════════════════════════ -->
+    <Border Background="#F3EEFF">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ══════════ SIDEBAR ════════════════════════════════════════ -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource SidebarBg}"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="56"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="72"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Logo -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="16,0">
+                        <Border Width="34" Height="34" CornerRadius="8"
+                                Background="{StaticResource AccentBrush}"
+                                Margin="0,0,10,0" VerticalAlignment="Center">
+                            <TextBlock Text="SF" FontSize="14" FontWeight="Bold" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Sheet Flow" FontSize="15" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="2.1.0.4"   FontSize="10" Foreground="{StaticResource SideMuted}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Navigation items -->
+                    <StackPanel Grid.Row="1" Margin="0,12,0,0">
+
+                        <Button Style="{StaticResource NavBackButton}"
+                                Command="{Binding BackCommand}"
+                                IsEnabled="{Binding CanGoBack}"/>
+
+                        <Separator Background="#4A2E8C" Margin="16,8" Height="1"/>
+
+                        <!-- Selection -->
+                        <RadioButton x:Name="NavRadioSelection"
+                                     Style="{StaticResource NavButton}"
+                                     GroupName="NavTabs"
+                                     IsChecked="{Binding IsSelectionTab, Mode=OneWay}"
+                                     Click="SelectionTab_Click"
+                                     Tag="Selection">
+                            <RadioButton.Content>
+                                <TextBlock Text="&#128196;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="Visible"/>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <!-- Configuration -->
+                        <RadioButton x:Name="NavRadioConfiguration"
+                                     Style="{StaticResource NavButton}"
+                                     GroupName="NavTabs"
+                                     IsChecked="{Binding IsFormatTab, Mode=OneWay}"
+                                     Click="FormatTab_Click"
+                                     Tag="Configuration">
+                            <RadioButton.Content>
+                                <TextBlock Text="&#9881;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="Visible"/>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <!-- Publishing -->
+                        <RadioButton x:Name="NavRadioPublishing"
+                                     Style="{StaticResource NavButton}"
+                                     GroupName="NavTabs"
+                                     IsChecked="{Binding IsCreateTab, Mode=OneWay}"
+                                     Click="CreateTab_Click"
+                                     Tag="Publishing">
+                            <RadioButton.Content>
+                                <TextBlock Text="&#9654;" FontSize="12"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="Visible"/>
+                            </RadioButton.Content>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Footer branding -->
+                    <Border Grid.Row="2"
+                            BorderBrush="{StaticResource SidebarBorder}"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,12">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="32" Height="32" CornerRadius="8"
+                                    Margin="0,0,10,0" VerticalAlignment="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#7C3AED" Offset="0.0"/>
+                                        <GradientStop Color="#9D4EDD" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock Text="Q" FontSize="14" FontWeight="Bold"
+                                           FontFamily="Century Gothic, Bahnschrift, Segoe UI"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Queue" FontSize="13.5" FontWeight="Bold"
+                                           FontFamily="Century Gothic, Bahnschrift, Segoe UI"
+                                           Foreground="White"/>
+                                <TextBlock Text="Smarter Sheet Exports" FontSize="9.5"
+                                           Foreground="{StaticResource SideMuted}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ══════════ MAIN CONTENT ════════════════════════════════════ -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="56"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="56"/>
+                </Grid.RowDefinitions>
+
+                <!-- ── TITLE BAR ─────────────────────────────────────────── -->
+                <Border Grid.Row="0" Background="White"
+                        BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                        MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Grid Margin="20,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                                   FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource WinCtrlBtn}"  Content="?" ToolTip="Help"/>
+                            <Button Style="{StaticResource WinCtrlBtn}"  Content="&#8213;" Click="MinimizeButton_Click"/>
+                            <Button Style="{StaticResource WinCtrlBtn}"  Content="&#9633;" Click="MaximizeButton_Click"/>
+                            <Button Style="{StaticResource WinCloseBtn}" Content="&#10005;" Click="CloseButton_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ── PAGE CONTENT ──────────────────────────────────────── -->
+                <Grid Grid.Row="1" Background="{StaticResource PageBg}">
+
+                    <!-- ═══════ SELECTION TAB ══════════════════════════════ -->
+                    <Grid Visibility="{Binding IsSelectionTab, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Page header -->
+                        <Border Grid.Row="0" Background="White"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                Padding="24,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="40" Height="40" CornerRadius="10"
+                                            Background="#EEF2FF" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock Text="&#128203;" FontSize="17"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Selection" FontSize="19" FontWeight="Bold" Foreground="#1E293B"/>
+                                        <TextBlock Text="Choose the sheets you want to export and configure your preferences."
+                                                   FontSize="11.5" Foreground="#64748B" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Search -->
+                                <Border Grid.Column="1"
+                                        BorderBrush="#E2E8F0" BorderThickness="1"
+                                        CornerRadius="8" Height="34" Width="240"
+                                        Background="White" Margin="0,0,10,0">
+                                    <Grid>
+                                        <TextBlock Text="&#128269;" VerticalAlignment="Center"
+                                                   Margin="10,0,0,0" Foreground="#94A3B8" FontSize="12"/>
+                                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                 BorderThickness="0" Background="Transparent"
+                                                 FontSize="12" VerticalAlignment="Center"
+                                                 Padding="30,0,10,0" x:Name="SearchBox"/>
+                                        <TextBlock Text="Search sheets by number or name..."
+                                                   IsHitTestVisible="False"
+                                                   VerticalAlignment="Center"
+                                                   Margin="30,0,0,0"
+                                                   Foreground="#CBD5E1" FontSize="11">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Filter by V/S Sets -->
+                                <Grid Grid.Column="2" VerticalAlignment="Center">
+                                    <ToggleButton x:Name="FilterSetsToggle"
+                                                  Content="{Binding FilterSetsDisplayText}"
+                                                  Height="34" Width="155"
+                                                  Style="{StaticResource GreyToggleButton}"/>
+                                    <Popup IsOpen="{Binding IsChecked, ElementName=FilterSetsToggle}"
+                                           PlacementTarget="{Binding ElementName=FilterSetsToggle}"
+                                           Placement="Bottom" StaysOpen="False"
+                                           AllowsTransparency="True" PopupAnimation="Slide">
+                                        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                                                CornerRadius="8" MinWidth="175" MaxHeight="240" Margin="0,4,0,0">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.1"/>
+                                            </Border.Effect>
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding ViewSheetSets}" Margin="8">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      Content="{Binding Name}"
+                                                                      Margin="4,5" FontSize="12"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Stat cards -->
+                        <Border Grid.Row="1" Background="White"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                Padding="24,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Total Sheets -->
+                                <Border Grid.Column="0" Background="#F3EEFF" BorderBrush="#C4B5FD" BorderThickness="1"
+                                        CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="30" Height="30" CornerRadius="8" Background="#DDD6FE"
+                                                Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#128196;" FontSize="13"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Total Sheets" FontSize="9.5" Foreground="#7C3AED"/>
+                                            <TextBlock Text="{Binding TotalCount}" FontSize="18" FontWeight="Bold" Foreground="#4C1D95"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Selected -->
+                                <Border Grid.Column="1" Background="#EDE9FE" BorderBrush="#A78BFA" BorderThickness="1"
+                                        CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="30" Height="30" CornerRadius="8" Background="#C4B5FD"
+                                                Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#10004;" FontSize="13" Foreground="#5B21B6"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Selected" FontSize="9.5" Foreground="#7C3AED"/>
+                                            <TextBlock Text="{Binding SelectedCount}" FontSize="18" FontWeight="Bold" Foreground="#4C1D95"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Unselected -->
+                                <Border Grid.Column="2" Background="#F5F3FF" BorderBrush="#DDD6FE" BorderThickness="1"
+                                        CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="30" Height="30" CornerRadius="8" Background="#EDE9FE"
+                                                Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#9711;" FontSize="13" Foreground="#7C3AED"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Unselected" FontSize="9.5" Foreground="#7C3AED"/>
+                                            <TextBlock Text="{Binding UnselectedCount}" FontSize="18" FontWeight="Bold" Foreground="#4C1D95"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- View / Sheet Set -->
+                                <Border Grid.Column="3" Background="#F3EEFF" BorderBrush="#C4B5FD" BorderThickness="1"
+                                        CornerRadius="8" Padding="12,8" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="30" Height="30" CornerRadius="8" Background="#DDD6FE"
+                                                Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="&#128193;" FontSize="13"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="View / Sheet Set" FontSize="9.5" Foreground="#7C3AED"/>
+                                            <TextBlock Text="{Binding FilterSetsDisplayText}" FontSize="12"
+                                                       FontWeight="SemiBold" Foreground="#4C1D95"
+                                                       MaxWidth="100" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Select All -->
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Select All" FontSize="12" FontWeight="Medium"
+                                               Foreground="#475569" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <CheckBox IsChecked="{Binding MasterSelected}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Toolbar -->
+                        <Border Grid.Row="2" Background="White"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                Padding="24,7">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton Content="Sheets" IsChecked="{Binding ShowSheets}"
+                                                 Margin="0,0,14,0" FontSize="12" GroupName="Mode"
+                                                 Click="SheetsRadio_Click" VerticalAlignment="Center"/>
+                                    <RadioButton Content="Views"  IsChecked="{Binding ShowViews}"
+                                                 FontSize="12" GroupName="Mode"
+                                                 Click="ViewsRadio_Click" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <!-- Save V/S Set styled dropdown button -->
+                                <Grid Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <ToggleButton x:Name="SaveVSSetToggle"
+                                                  Height="34"
+                                                  Style="{StaticResource GreyToggleButton}"
+                                                  Padding="14,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#128451;" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="Save V/S Set" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Text="&#9660;" FontSize="9" Foreground="#A78BFA" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <Popup x:Name="SaveVSSetPopup"
+                                           IsOpen="{Binding IsChecked, ElementName=SaveVSSetToggle}"
+                                           PlacementTarget="{Binding ElementName=SaveVSSetToggle}"
+                                           Placement="Bottom"
+                                           StaysOpen="False"
+                                           AllowsTransparency="True"
+                                           PopupAnimation="Fade">
+                                        <Border Margin="0,4,0,0"
+                                                CornerRadius="10"
+                                                MinWidth="260">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#2D1B69" Offset="0.0"/>
+                                                    <GradientStop Color="#1E1347" Offset="1.0"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="20" ShadowDepth="6" Opacity="0.35" Color="#7C3AED"/>
+                                            </Border.Effect>
+                                            <StackPanel Margin="6">
+                                                <!-- New Set -->
+                                                <Button x:Name="PopupNewSetBtn"
+                                                        Click="PopupNewSet_Click"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Cursor="Hand"
+                                                        Padding="0">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="Hover" Background="Transparent" CornerRadius="8" Padding="12,10">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="44"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <!-- Document + Plus icon -->
+                                                                    <Grid Grid.Column="0" Width="36" Height="36" HorizontalAlignment="Left">
+                                                                        <Border Width="36" Height="36" CornerRadius="8" Background="#3D2080">
+                                                                            <TextBlock Text="&#128196;" FontSize="16"
+                                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                        </Border>
+                                                                        <Border Width="16" Height="16" CornerRadius="8"
+                                                                                Background="#22C55E"
+                                                                                HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                                                Margin="0,0,-2,-2">
+                                                                            <TextBlock Text="+" FontSize="11" FontWeight="Bold"
+                                                                                       Foreground="White"
+                                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                       Margin="0,-1,0,0"/>
+                                                                        </Border>
+                                                                    </Grid>
+                                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                        <TextBlock Text="New Set" FontSize="13" FontWeight="Bold" Foreground="#F5F3FF"/>
+                                                                        <TextBlock Text="Create a new V/S set with current configuration"
+                                                                                   FontSize="10.5" Foreground="#A78BFA"
+                                                                                   TextWrapping="Wrap"/>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Hover" Property="Background" Value="#3D2080"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+
+                                                <!-- Divider -->
+                                                <Rectangle Height="1" Fill="#4A2E8C" Margin="12,2"/>
+
+                                                <!-- Delete Selected Set(s) -->
+                                                <Button x:Name="PopupDeleteSetBtn"
+                                                        Click="PopupDeleteSet_Click"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        Cursor="Hand"
+                                                        Padding="0">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="Hover2" Background="Transparent" CornerRadius="8" Padding="12,10">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="44"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <!-- Trash + Minus icon -->
+                                                                    <Grid Grid.Column="0" Width="36" Height="36" HorizontalAlignment="Left">
+                                                                        <Border Width="36" Height="36" CornerRadius="8" Background="#3D2080">
+                                                                            <TextBlock Text="&#128465;" FontSize="16"
+                                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                        </Border>
+                                                                        <Border Width="16" Height="16" CornerRadius="8"
+                                                                                Background="#EF4444"
+                                                                                HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                                                Margin="0,0,-2,-2">
+                                                                            <TextBlock Text="−" FontSize="12" FontWeight="Bold"
+                                                                                       Foreground="White"
+                                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                       Margin="0,-1,0,0"/>
+                                                                        </Border>
+                                                                    </Grid>
+                                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                        <TextBlock Text="Delete Selected Set(s)" FontSize="13" FontWeight="Bold" Foreground="#F5F3FF"/>
+                                                                        <TextBlock Text="Remove the selected V/S set(s)"
+                                                                                   FontSize="10.5" Foreground="#A78BFA"/>
+                                                                    </StackPanel>
+                                                                </Grid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Hover2" Property="Background" Value="#3D2080"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding SelectionSummaryText}"
+                                           FontSize="12" Foreground="#94A3B8"
+                                           VerticalAlignment="Center" Margin="16,0,0,0"/>
+
+                                <Button Grid.Column="3" Content="&#9881; Advanced Options"
+                                        Style="{StaticResource GreyButton}"
+                                        Height="30" FontSize="12" VerticalAlignment="Center"
+                                        Click="AdvancedOptions_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- DataGrid -->
+                        <DataGrid Grid.Row="3"
+                                  x:Name="SheetsGrid"
+                                  ItemsSource="{Binding DisplayedItems}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  CanUserReorderColumns="False"
+                                  CanUserResizeRows="False"
+                                  SelectionMode="Single"
+                                  SelectionUnit="FullRow"
+                                  HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="#E2E8F0"
+                                  Background="White"
+                                  BorderBrush="#E2E8F0"
+                                  BorderThickness="0"
+                                  AlternationCount="2"
+                                  RowStyle="{StaticResource SheetRowStyle}"
+                                  ColumnHeaderStyle="{StaticResource ColHdrStyle}"
+                                  FontSize="12"
+                                  ColumnHeaderHeight="36"
+                                  RowHeight="34"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                  VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                  ScrollViewer.CanContentScroll="True">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="44" CanUserResize="False">
+                                    <DataGridTemplateColumn.HeaderTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding DataContext.MasterSelected,
+                                                          RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.HeaderTemplate>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Header="{Binding DataContext.NumberColumnHeader, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    Binding="{Binding Number}" Width="185" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="{Binding DataContext.NameColumnHeader, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Revision" Binding="{Binding Revision}" Width="80"  IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Size"     Binding="{Binding Size}"     Width="70"  IsReadOnly="True"/>
+                                <DataGridTemplateColumn Header="Custom Filename" Width="185">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding CustomFileName, UpdateSourceTrigger=PropertyChanged}"
+                                                     BorderThickness="0" Background="Transparent"
+                                                     FontSize="12" Padding="4,0" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="120" CanUserResize="False" CanUserSort="False">
+                                    <DataGridTemplateColumn.Header>
+                                        <Button Content="Edit filename"
+                                                Style="{StaticResource GreyButton}"
+                                                Height="26" Padding="8,2" FontSize="11.5"
+                                                HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.OpenFilenameEditorCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="Transparent"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+
+                    <!-- ═══════ FORMAT TAB ═════════════════════════════════ -->
+                    <Grid Visibility="{Binding IsFormatTab, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Border Grid.Row="0" Background="White"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                Padding="24,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="40" Height="40" CornerRadius="10"
+                                        Background="#EEF2FF" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="&#9881;" FontSize="17"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Configuration" FontSize="19" FontWeight="Bold" Foreground="#1E293B"/>
+                                    <TextBlock Text="Configure export format options and quality settings."
+                                               FontSize="11.5" Foreground="#64748B" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Format badges bar -->
+                        <Border Grid.Row="1" Background="White"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                Padding="24,10">
+                            <StackPanel Orientation="Horizontal">
+
+                                <!-- Helper local style for badge panels -->
+                                <StackPanel.Resources>
+                                    <Style x:Key="BadgePaper" TargetType="Border">
+                                        <Setter Property="Background"      Value="#F8FAFC"/>
+                                        <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="CornerRadius"    Value="6"/>
+                                        <Setter Property="Padding"         Value="10,6"/>
+                                    </Style>
+                                </StackPanel.Resources>
+
+                                <!-- PDF -->
+                                <Border Background="Transparent" Margin="0,0,6,0" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SelectFormatCommand}" CommandParameter="PDF"/>
+                                    </Border.InputBindings>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding FormatOptions.ExportPdf}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Border Style="{StaticResource BadgePaper}">
+                                                <StackPanel>
+                                                    <TextBlock Text="PDF" FontSize="12" FontWeight="Bold" Foreground="#E67E22" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="file" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <Rectangle Height="3" Margin="18,3,0,0" Fill="{StaticResource AccentBrush}" RadiusX="2" RadiusY="2"
+                                                   Visibility="{Binding IsPdfActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- DWG -->
+                                <Border Background="Transparent" Margin="0,0,6,0" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SelectFormatCommand}" CommandParameter="DWG"/>
+                                    </Border.InputBindings>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding FormatOptions.ExportDwg}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Border Style="{StaticResource BadgePaper}">
+                                                <StackPanel>
+                                                    <TextBlock Text="DWG" FontSize="12" FontWeight="Bold" Foreground="#3B82F6" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="file" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <Rectangle Height="3" Margin="18,3,0,0" Fill="{StaticResource AccentBrush}" RadiusX="2" RadiusY="2"
+                                                   Visibility="{Binding IsDwgActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- DGN -->
+                                <Border Background="Transparent" Margin="0,0,6,0" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SelectFormatCommand}" CommandParameter="DGN"/>
+                                    </Border.InputBindings>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding FormatOptions.ExportDgn}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Border Style="{StaticResource BadgePaper}">
+                                                <StackPanel>
+                                                    <TextBlock Text="DGN" FontSize="12" FontWeight="Bold" Foreground="#10B981" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="file" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <Rectangle Height="3" Margin="18,3,0,0" Fill="{StaticResource AccentBrush}" RadiusX="2" RadiusY="2"
+                                                   Visibility="{Binding IsDgnActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- DWF -->
+                                <Border Background="Transparent" Margin="0,0,6,0" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SelectFormatCommand}" CommandParameter="DWF"/>
+                                    </Border.InputBindings>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding FormatOptions.ExportDwf}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Border Style="{StaticResource BadgePaper}">
+                                                <StackPanel>
+                                                    <TextBlock Text="DWF" FontSize="12" FontWeight="Bold" Foreground="#8B5CF6" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="file" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <Rectangle Height="3" Margin="18,3,0,0" Fill="{StaticResource AccentBrush}" RadiusX="2" RadiusY="2"
+                                                   Visibility="{Binding IsDwfActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- NWC -->
+                                <Border Background="Transparent" Margin="0,0,6,0" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SelectFormatCommand}" CommandParameter="NWC"/>
+                                    </Border.InputBindings>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding FormatOptions.ExportNwc}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Border Style="{StaticResource BadgePaper}">
+                                                <StackPanel>
+                                                    <TextBlock Text="NWC" FontSize="12" FontWeight="Bold" Foreground="#F59E0B" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="file" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <Rectangle Height="3" Margin="18,3,0,0" Fill="{StaticResource AccentBrush}" RadiusX="2" RadiusY="2"
+                                                   Visibility="{Binding IsNwcActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- IFC -->
+                                <Border Background="Transparent" Margin="0,0,6,0" Cursor="Hand">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SelectFormatCommand}" CommandParameter="IFC"/>
+                                    </Border.InputBindings>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox IsChecked="{Binding FormatOptions.ExportIfc}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Border Style="{StaticResource BadgePaper}">
+                                                <StackPanel>
+                                                    <TextBlock Text="IFC" FontSize="12" FontWeight="Bold" Foreground="#EF4444" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="file" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <Rectangle Height="3" Margin="18,3,0,0" Fill="{StaticResource AccentBrush}" RadiusX="2" RadiusY="2"
+                                                   Visibility="{Binding IsIfcActive, Converter={StaticResource BoolToVisibility}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Format settings area -->
+                        <Grid Grid.Row="2" Background="{StaticResource PageBg}" Margin="16,14,16,8">
+
+                            <!-- PDF SETTINGS -->
+                            <ScrollViewer Visibility="{Binding IsPdfActive, Converter={StaticResource BoolToVisibility}}"
+                                          VerticalScrollBarVisibility="Auto">
+                                <Grid Margin="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Col 0 -->
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <GroupBox Header="Paper Placement" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <RadioButton Content="Center" IsChecked="{Binding FormatOptions.PaperPlacementCenter}"
+                                                             GroupName="Placement" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                    <RadioButton Content="Offset from corner"
+                                                                 IsChecked="{Binding FormatOptions.PaperPlacementOffset}"
+                                                                 GroupName="Placement" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <ComboBox Width="120" SelectedValuePath="Content"
+                                                              SelectedValue="{Binding FormatOptions.OffsetMargin}"
+                                                              IsEnabled="{Binding FormatOptions.PaperPlacementOffset}">
+                                                        <ComboBoxItem Content="No Margin"/>
+                                                        <ComboBoxItem Content="Printer Limit"/>
+                                                        <ComboBoxItem Content="User Defined"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="18,2,0,0">
+                                                    <TextBlock Text="X -" VerticalAlignment="Center" FontSize="11" Margin="0,0,4,0"/>
+                                                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Width="65" Height="22">
+                                                        <TextBox Text="{Binding FormatOptions.OffsetXText, UpdateSourceTrigger=LostFocus}"
+                                                                 IsEnabled="{Binding FormatOptions.IsUserDefinedOffset}"
+                                                                 BorderThickness="0" FontSize="11" Padding="4,0" VerticalContentAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text=" Y -" VerticalAlignment="Center" FontSize="11" Margin="8,0,4,0"/>
+                                                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Width="65" Height="22">
+                                                        <TextBox Text="{Binding FormatOptions.OffsetYText, UpdateSourceTrigger=LostFocus}"
+                                                                 IsEnabled="{Binding FormatOptions.IsUserDefinedOffset}"
+                                                                 BorderThickness="0" FontSize="11" Padding="4,0" VerticalContentAlignment="Center"/>
+                                                    </Border>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </GroupBox>
+                                        <GroupBox Header="Zoom" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <RadioButton Content="Fit to Page" IsChecked="{Binding FormatOptions.ZoomFitPage}"
+                                                             GroupName="Zoom" Margin="0,0,0,6"/>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <RadioButton Content="Zoom" IsChecked="{Binding FormatOptions.ZoomCustom}"
+                                                                 GroupName="Zoom" VerticalAlignment="Center"/>
+                                                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4"
+                                                            Width="48" Height="22" Margin="10,0,4,0" VerticalAlignment="Center">
+                                                        <TextBox Text="{Binding FormatOptions.ZoomPercentage, UpdateSourceTrigger=PropertyChanged}"
+                                                                 IsEnabled="{Binding FormatOptions.ZoomCustom}"
+                                                                 BorderThickness="0" FontSize="11" Padding="4,0"
+                                                                 VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text="%" VerticalAlignment="Center" FontSize="11"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </GroupBox>
+                                        <GroupBox Header="Printer" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
+                                                    <TextBlock Text="Printer" VerticalAlignment="Center" Width="45" FontSize="11"/>
+                                                    <ComboBox Width="140" SelectedItem="{Binding FormatOptions.PrinterName}" x:Name="PrinterCombo"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,2">
+                                                    <Button Content="Properties..." Click="PrinterProperties_Click"
+                                                            Style="{StaticResource GreyButton}" Height="24" Padding="8,2" Margin="0,0,6,0" FontSize="11"
+                                                            ToolTip="Opens the OS printer driver's Preferences dialog. NOTE: These settings apply to physical printing only and do NOT affect Revit native PDF export."/>
+                                                    <Button Content="Advanced..."   Click="PrinterAdvanced_Click"
+                                                            Style="{StaticResource GreyButton}" Height="24" Padding="8,2" FontSize="11" FontWeight="SemiBold"
+                                                            ToolTip="Opens Advanced Document Settings. NOTE: These settings apply to physical printing only."/>
+                                                </StackPanel>
+                                                <TextBlock FontSize="10" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                           Text="&#8505; Printer settings are for physical printing only. PDF export quality is controlled by Raster Quality below."/>
+                                            </StackPanel>
+                                        </GroupBox>
+                                    </StackPanel>
+
+                                    <!-- Col 1 -->
+                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                        <GroupBox Header="Hidden Line Views" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <TextBlock Text="Remove Lines Using" FontSize="11" Foreground="#64748B" Margin="0,0,0,6"/>
+                                                <RadioButton Content="Vector Processing"
+                                                             IsChecked="{Binding FormatOptions.HiddenLineVector}"
+                                                             GroupName="HiddenLine" Margin="0,0,0,2"
+                                                             ToolTip="Crisp at any zoom."/>
+                                                <TextBlock FontSize="10" Foreground="#94A3B8" Margin="18,0,0,6"
+                                                           Text="Crisp at any zoom &#8212; ideal for drawings"/>
+                                                <RadioButton Content="Raster Processing"
+                                                             IsChecked="{Binding FormatOptions.HiddenLineRaster}"
+                                                             GroupName="HiddenLine" Margin="0,0,0,2"
+                                                             ToolTip="Required for shaded/shadowed views."/>
+                                                <TextBlock FontSize="10" Foreground="#94A3B8" Margin="18,0,0,2"
+                                                           Text="Required for shaded/shadowed views"/>
+                                            </StackPanel>
+                                        </GroupBox>
+                                        <GroupBox Header="Appearance" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="Raster Quality" Width="90" VerticalAlignment="Center" FontSize="11"
+                                                               ToolTip="Controls the DPI of rasterized view content."/>
+                                                    <ComboBox Width="145" SelectedValuePath="Tag" SelectedValue="{Binding FormatOptions.RasterQuality}">
+                                                        <ComboBoxItem Content="Maximum (4000 DPI)" Tag="Maximum"/>
+                                                        <ComboBoxItem Content="Ultra (1200 DPI)"    Tag="Ultra"/>
+                                                        <ComboBoxItem Content="Presentation (600 DPI)" Tag="Presentation"/>
+                                                        <ComboBoxItem Content="High (300 DPI)"      Tag="High"/>
+                                                        <ComboBoxItem Content="Medium (144 DPI)"    Tag="Medium"/>
+                                                        <ComboBoxItem Content="Low (72 DPI)"        Tag="Low"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                                <TextBlock FontSize="10" Foreground="#64748B" Margin="0,0,0,8" TextWrapping="Wrap"
+                                                           Text="&#9889; Vector Processing: ~1MB file, ~1 sec/sheet, infinitely sharp at 6200%+ zoom."/>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Colors" Width="90" VerticalAlignment="Center" FontSize="11"/>
+                                                    <ComboBox Width="130" SelectedValuePath="Content" SelectedValue="{Binding FormatOptions.Colors}">
+                                                        <ComboBoxItem Content="Color"/>
+                                                        <ComboBoxItem Content="Grayscale"/>
+                                                        <ComboBoxItem Content="Black and White"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </GroupBox>
+                                    </StackPanel>
+
+                                    <!-- Col 2 -->
+                                    <StackPanel Grid.Column="2">
+                                        <GroupBox Header="Options" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <CheckBox Content="View links in blue (Color prints only)"
+                                                          IsChecked="{Binding FormatOptions.ViewLinksInBlue}" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Hide ref/work planes"
+                                                          IsChecked="{Binding FormatOptions.HideRefWorkPlanes}" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Hide unreferenced view tags"
+                                                          IsChecked="{Binding FormatOptions.HideUnreferencedViewTags}" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Hide scope boxes"
+                                                          IsChecked="{Binding FormatOptions.HideScopeBoxes}" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Hide crop boundaries"
+                                                          IsChecked="{Binding FormatOptions.HideCropBoundaries}" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Replace halftone with thin lines"
+                                                          IsChecked="{Binding FormatOptions.ReplaceHalftoneWithThinLines}" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Region edges mask coincident lines"
+                                                          IsChecked="{Binding FormatOptions.RegionEdgesMaskCoincidentLines}" FontSize="11" Margin="0,0,0,2"/>
+                                            </StackPanel>
+                                        </GroupBox>
+                                        <GroupBox Header="File" Style="{StaticResource FormatGroupBox}">
+                                            <StackPanel Margin="2,4">
+                                                <RadioButton Content="Create separate files"
+                                                             IsChecked="{Binding FormatOptions.CreateSeparateFiles}"
+                                                             GroupName="FileMode" FontSize="11" Margin="0,0,0,4"/>
+                                                <RadioButton Content="Combine multiple views/sheets into a single file"
+                                                             IsChecked="{Binding FormatOptions.CombineIntoSingleFile}"
+                                                             GroupName="FileMode" FontSize="11" Margin="0,0,0,4"/>
+                                                <CheckBox Content="Keep Paper Size &amp; Orientation"
+                                                          IsChecked="{Binding FormatOptions.KeepPaperSizeAndOrientation}"
+                                                          FontSize="11" Margin="0,4,0,6"/>
+                                                <Button Content="Custom File Name"   Style="{StaticResource GreyButton}"
+                                                        Height="26" FontSize="11" HorizontalAlignment="Left" Margin="0,0,0,4"/>
+                                                <Button Content="Order sheets and views" Style="{StaticResource GreyButton}"
+                                                        Height="26" FontSize="11" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                        </GroupBox>
+                                    </StackPanel>
+                                </Grid>
+                            </ScrollViewer>
+
+                            <!-- DWG SETTINGS -->
+                            <ScrollViewer Visibility="{Binding IsDwgActive, Converter={StaticResource BoolToVisibility}}"
+                                          VerticalScrollBarVisibility="Auto">
+                                <StackPanel Margin="0,0,0,12" MaxWidth="600" HorizontalAlignment="Left">
+                                    <GroupBox Header="Select Export Setup" Style="{StaticResource FormatGroupBox}"
+                                              Margin="0,0,0,12" Padding="14,10">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Name" VerticalAlignment="Center" FontSize="11" Width="55" Foreground="#333"/>
+                                            <ComboBox Width="200" Height="28" FontSize="11"
+                                                      ItemsSource="{Binding DwgExportSetups}"
+                                                      SelectedItem="{Binding FormatOptions.SelectedDwgExportSetup}"/>
+                                        </StackPanel>
+                                    </GroupBox>
+                                    <GroupBox Header="Important Note" Style="{StaticResource FormatGroupBox}"
+                                              Margin="0,0,0,16" Padding="14,10">
+                                        <TextBlock Text="To Create an 'Export Group', go to 'DWG Export' and select 'Modify Export Setup' on the 'Select Export Setup' group box."
+                                                   FontSize="11" Foreground="#555" TextWrapping="Wrap" LineHeight="16"/>
+                                    </GroupBox>
+                                    <CheckBox Content="Export views on sheets and links as external references"
+                                              IsChecked="{Binding FormatOptions.DwgExportViewsAsExternalReferences}"
+                                              FontSize="11" Foreground="#333" Margin="0,0,0,14"/>
+                                    <StackPanel Margin="0,0,0,14">
+                                        <StackPanel Orientation="Horizontal">
+                                            <CheckBox Content="Bind Images as OLE in DWG File"
+                                                      IsChecked="{Binding FormatOptions.DwgBindImagesAsOle}"
+                                                      FontSize="11" Foreground="#333"/>
+                                            <TextBlock Text="&#9733;" Foreground="{StaticResource AccentBrush}"
+                                                       FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox Content="Clean pcp files after export"
+                                                  IsChecked="{Binding FormatOptions.DwgCleanPcpFiles}"
+                                                  FontSize="11" Foreground="#333"/>
+                                        <TextBlock Text="&#9733;" Foreground="{StaticResource AccentBrush}"
+                                                   FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <Border Visibility="{Binding IsDgnActive, Converter={StaticResource BoolToVisibility}}" Padding="20">
+                                <TextBlock Text="DGN Export Settings" FontSize="13" Foreground="#64748B"/>
+                            </Border>
+                            <Border Visibility="{Binding IsDwfActive, Converter={StaticResource BoolToVisibility}}" Padding="20">
+                                <TextBlock Text="DWF Export Settings" FontSize="13" Foreground="#64748B"/>
+                            </Border>
+                            <Border Visibility="{Binding IsNwcActive, Converter={StaticResource BoolToVisibility}}" Padding="20">
+                                <TextBlock Text="Navisworks (NWC) Export Settings" FontSize="13" Foreground="#64748B"/>
+                            </Border>
+                            <Border Visibility="{Binding IsIfcActive, Converter={StaticResource BoolToVisibility}}" Padding="20">
+                                <TextBlock Text="IFC Export Settings" FontSize="13" Foreground="#64748B"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- ═══════ CREATE TAB ═════════════════════════════════ -->
+                    <Grid Visibility="{Binding IsCreateTab, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Border Grid.Row="0" Background="White"
+                                BorderBrush="#E2E8F0" BorderThickness="0,0,0,1"
+                                Padding="24,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="40" Height="40" CornerRadius="10"
+                                        Background="#EEF2FF" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="&#9654;" FontSize="15"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{StaticResource AccentBrush}"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Publishing" FontSize="19" FontWeight="Bold" Foreground="#1E293B"/>
+                                    <TextBlock Text="Configure export rules, track progress, and run the export."
+                                               FontSize="11.5" Foreground="#64748B" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Content -->
+                        <Grid Grid.Row="1" Margin="16,12,16,8" Background="{StaticResource PageBg}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="280"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Export File Organization -->
+                            <GroupBox Grid.Row="0" Grid.Column="0"
+                                      Header="Export File Organization"
+                                      Margin="0,0,12,10" Padding="12"
+                                      FontSize="12"
+                                      BorderBrush="#E2E8F0" BorderThickness="1"
+                                      Background="White">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="Folder Selection" VerticalAlignment="Center" FontSize="11" Width="100"/>
+                                        <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Width="255" Height="28">
+                                            <TextBox Text="{Binding ExportFolder}" BorderThickness="0"
+                                                     FontSize="11" Padding="8,0" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <Button Content="&#8230;" Width="30" Height="28"
+                                                Style="{StaticResource GreyButton}"
+                                                Padding="0" FontSize="13"
+                                                Command="{Binding BrowseFolderCommand}"
+                                                Margin="4,0,0,0"/>
+                                    </StackPanel>
+                                    <RadioButton Content="Save all files in the same folder location"
+                                                 IsChecked="{Binding SaveAllSameFolder}"
+                                                 GroupName="FolderMode" FontSize="11" Margin="0,0,0,4"/>
+                                    <RadioButton Content="Save and split files by file format"
+                                                 IsChecked="{Binding SplitByFormat}"
+                                                 GroupName="FolderMode" FontSize="11"/>
+                                </StackPanel>
+                            </GroupBox>
+
+                            <!-- Progress + Report -->
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+                                <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8"
+                                        Background="White" Padding="12,8" Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding CompletedPercentText}"
+                                               FontSize="13" Foreground="#1E293B" FontWeight="SemiBold"/>
+                                </Border>
+                                <ComboBox FontSize="11" SelectedIndex="0">
+                                    <ComboBoxItem>Save Report to Excel</ComboBoxItem>
+                                    <ComboBoxItem>Save CSV Report</ComboBoxItem>
+                                    <ComboBoxItem>Save HTML Report</ComboBoxItem>
+                                    <ComboBoxItem>Don't Save Report</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <!-- Progress Cards -->
+                            <ItemsControl ItemsSource="{Binding ProgressCards}"
+                                          Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                          Margin="0,0,0,10">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                                                CornerRadius="10" Margin="0,0,10,0" Padding="14,10">
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Direction="270" Color="#C0C8D0" Opacity="0.15"/>
+                                            </Border.Effect>
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <Border Background="{Binding BadgeBrush}" CornerRadius="6"
+                                                            Width="28" Height="24" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding FormatTag}" Foreground="White"
+                                                                   FontSize="9" FontWeight="Bold"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Header}" FontSize="13" FontWeight="Bold"
+                                                               Foreground="#1E293B" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <Grid Grid.Row="1" Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" BorderBrush="#F1F5F9" BorderThickness="0,0,1,0">
+                                                        <StackPanel HorizontalAlignment="Center">
+                                                            <TextBlock Text="Total"     FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Total}"     FontSize="13" FontWeight="Bold" Foreground="#1E293B" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border Grid.Column="1" BorderBrush="#F1F5F9" BorderThickness="0,0,1,0">
+                                                        <StackPanel HorizontalAlignment="Center">
+                                                            <TextBlock Text="Completed" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Completed}" FontSize="13" FontWeight="Bold" Foreground="#16A34A" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border Grid.Column="2" BorderBrush="#F1F5F9" BorderThickness="0,0,1,0">
+                                                        <StackPanel HorizontalAlignment="Center">
+                                                            <TextBlock Text="Failed"    FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Failed}"    FontSize="13" FontWeight="Bold" Foreground="#DC2626" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border Grid.Column="3" BorderBrush="#F1F5F9" BorderThickness="0,0,1,0">
+                                                        <StackPanel HorizontalAlignment="Center">
+                                                            <TextBlock Text="Skipped"   FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Skipped}"   FontSize="13" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border Grid.Column="4">
+                                                        <StackPanel HorizontalAlignment="Center">
+                                                            <TextBlock Text="Remaining" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Remaining}" FontSize="13" FontWeight="Bold" Foreground="#2563EB" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+                                                <ProgressBar Grid.Row="2" Height="6" Minimum="0" Maximum="100"
+                                                             Value="{Binding Percent}"
+                                                             Foreground="{Binding ProgressBrush}"
+                                                             Background="#E2E8F0"
+                                                             BorderThickness="0" Margin="0,0,0,6"/>
+                                                <Grid Grid.Row="3">
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="#475569"
+                                                               HorizontalAlignment="Left" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Percent, StringFormat='{}{0}%'}" FontSize="11" FontWeight="Bold"
+                                                               Foreground="#1E293B" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Batch tools -->
+                            <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button x:Name="SetPaperSizeButton" Content="Set Paper Size &#9660;"
+                                        Style="{StaticResource GreyButton}"
+                                        Height="30" FontSize="12" Margin="0,0,8,0"
+                                        IsEnabled="{Binding CanCreate}"
+                                        Click="SetPaperSizeButton_Click"/>
+                                <Button x:Name="SetOrientationButton" Content="Set Orientation &#9660;"
+                                        Style="{StaticResource GreyButton}"
+                                        Height="30" FontSize="12"
+                                        IsEnabled="{Binding CanCreate}"
+                                        Click="SetOrientationButton_Click"/>
+                            </StackPanel>
+
+                            <!-- Jobs DataGrid -->
+                            <DataGrid x:Name="JobsDataGrid"
+                                      Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                      ItemsSource="{Binding ExportJobs}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      SelectionMode="Extended"
+                                      CanUserAddRows="False"
+                                      CanUserDeleteRows="False"
+                                      HeadersVisibility="Column"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="#E2E8F0"
+                                      Background="White"
+                                      BorderBrush="#E2E8F0"
+                                      BorderThickness="1"
+                                      AlternationCount="2"
+                                      ColumnHeaderStyle="{StaticResource ColHdrStyle}"
+                                      FontSize="12"
+                                      ColumnHeaderHeight="34"
+                                      RowHeight="28"
+                                      PreviewMouseRightButtonDown="JobsDataGrid_PreviewMouseRightButtonDown"
+                                      ContextMenuOpening="JobsDataGrid_ContextMenuOpening">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Setter Property="Background" Value="White"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Exporting">
+                                                <Setter Property="Background" Value="#FFF8E1"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Done">
+                                                <Setter Property="Background" Value="#F0FDF4"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                                <Setter Property="Background" Value="#FEF2F2"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="View/Sheet Number" Binding="{Binding SheetNumber}" Width="160"/>
+                                    <DataGridTextColumn Header="View/Sheet Name"   Binding="{Binding SheetName}"   Width="*"/>
+                                    <DataGridTextColumn Header="Format"            Binding="{Binding FormatTag}"   Width="65"/>
+                                    <DataGridTextColumn Header="Size"              Binding="{Binding Size}"        Width="75">
+                                        <DataGridTextColumn.CellStyle>
+                                            <Style TargetType="DataGridCell">
+                                                <Setter Property="Background"      Value="Transparent"/>
+                                                <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+                                                <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                                                <Setter Property="Padding"         Value="4,0"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#EDE9FE"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGridTextColumn.CellStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Orientation"       Binding="{Binding Orientation}" Width="95">
+                                        <DataGridTextColumn.CellStyle>
+                                            <Style TargetType="DataGridCell">
+                                                <Setter Property="Background"      Value="Transparent"/>
+                                                <Setter Property="BorderBrush"     Value="#E2E8F0"/>
+                                                <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                                                <Setter Property="Padding"         Value="4,0"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#EDE9FE"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGridTextColumn.CellStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Progress"          Binding="{Binding ProgressText}" Width="120"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Result banner -->
+                            <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                    Margin="0,8,0,0" Padding="12,10" CornerRadius="8"
+                                    BorderThickness="1"
+                                    Visibility="{Binding HasExportResult, Converter={StaticResource BoolToVisibility}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background"  Value="#F0FDF4"/>
+                                        <Setter Property="BorderBrush" Value="#BBF7D0"/>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Top Header Bar with Copy Button -->
+                                    <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="False">
+                                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="Export Results" FontWeight="Bold" FontSize="12.5" Foreground="#166534"/>
+                                        </StackPanel>
+
+                                        <Button x:Name="CopyLogButton"
+                                                DockPanel.Dock="Right"
+                                                Click="CopyLogButton_Click"
+                                                Cursor="Hand"
+                                                ToolTip="Copy export log to clipboard"
+                                                Height="26">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Bd"
+                                                            Background="#DCFCE7"
+                                                            BorderBrush="#86EFAC"
+                                                            BorderThickness="1"
+                                                            CornerRadius="6"
+                                                            Padding="10,3">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="#BBF7D0"/>
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#4ADE80"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="#86EFAC"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock x:Name="CopyLogIcon" Text="📋" FontSize="11" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="CopyLogText" Text="Copy Log" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </DockPanel>
+
+                                    <!-- Log content in a scrollable viewer -->
+                                    <ScrollViewer Grid.Row="1" MaxHeight="220"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <TextBlock Text="{Binding ExportResult}" FontSize="12"
+                                                   Foreground="#15803D" TextWrapping="Wrap">
+                                            <TextBlock.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem Header="📋 Copy Log" Click="CopyLogButton_Click"/>
+                                                </ContextMenu>
+                                            </TextBlock.ContextMenu>
+                                        </TextBlock>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                </Grid>
+
+                <!-- ── BOTTOM ACTION BAR ─────────────────────────────────── -->
+                <Border Grid.Row="2" Background="White"
+                        BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
+                    <Grid Margin="20,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: selection count badge -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="18" Height="18" CornerRadius="9"
+                                    Background="{StaticResource AccentBrush}"
+                                    Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock Text="&#10004;" FontSize="9" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="{Binding SelectionSummaryText}"
+                                       FontSize="12" Foreground="#475569" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Scheduling note -->
+                        <TextBlock Grid.Column="2"
+                                   Text="The scheduling assistant is: Off"
+                                   FontSize="11" Foreground="#94A3B8"
+                                   VerticalAlignment="Center" Margin="0,0,14,0"/>
+
+                        <!-- Reset -->
+                        <Button Grid.Column="3"
+                                Content="&#8635;  Reset"
+                                Style="{StaticResource GreyButton}"
+                                Height="36" FontSize="13"
+                                Margin="0,0,10,0"
+                                VerticalAlignment="Center"
+                                Command="{Binding BackCommand}"/>
+
+                        <!-- Next -->
+                        <Button Grid.Column="4"
+                                Content="{Binding NextButtonText}"
+                                Style="{StaticResource AccentButton}"
+                                Command="{Binding NextCommand}"
+                                Height="36" FontSize="13"
+                                Padding="24,0"
+                                VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
